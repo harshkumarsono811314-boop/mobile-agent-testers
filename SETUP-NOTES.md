@@ -3,6 +3,10 @@
 This copy of the mobile-agent-testers template is configured for the app
 `C:\Users\harsh\Desktop\Offline 2FA Authenticator`.
 
+## GitHub
+- App repo (private): https://github.com/harshkumarsono811314-boop/offline-2fa-authenticator
+- Testers repo (public): https://github.com/harshkumarsono811314-boop/mobile-agent-testers
+
 ## Already configured
 - `app_dir: "."`, `framework: native`
 - `app_id: com.offline2fa.authenticator.debug` (debug APK has the `.debug` suffix)
@@ -16,17 +20,25 @@ This copy of the mobile-agent-testers template is configured for the app
 - `AGENT_BRIEF.md` describes the app's setup, add-account, FLAG_SECURE and
   fake-secret rules.
 
-## Still to do (needs Sourav's terminal)
-1. `gh auth login` (GitHub CLI is installed but not authenticated).
-2. Create a public GitHub repo for this testers repo and push it.
-3. Run `.\setup.ps1` from this folder: it creates the results key pair,
-   sets the secrets and asks for the Claude token/API key (type it in the
-   terminal, never in chat).
-4. Point the workflow at the app repo (once it is on GitHub):
+## Still to do (Sourav's terminal)
+1. Run the setup (creates the results key pair, sets `ARTIFACT_PASSPHRASE`
+   and asks for the Claude token/API key - type it in the terminal, never in chat):
    ```
-   gh workflow run agent-testers.yml -f source_repo=<owner>/<app-repo>
+   cd "C:\Users\harsh\Desktop\Sourav\mobile-agent-testers"
+   .\setup.ps1
    ```
-5. Collect + decrypt the results:
+2. The app repo is private, so give the workflow read access to it:
+   create a fine-grained PAT for `offline-2fa-authenticator` with
+   "Contents: Read-only", then:
+   ```
+   gh secret set SOURCE_REPO_TOKEN
+   ```
+   (paste the PAT at the hidden prompt)
+3. Run the testers on the app repo:
+   ```
+   gh workflow run agent-testers.yml -f source_repo=harshkumarsono811314-boop/offline-2fa-authenticator
+   ```
+4. Collect + decrypt the results:
    ```
    bash scripts/collect.sh <run id>
    ```
